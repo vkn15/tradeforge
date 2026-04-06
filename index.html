@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeForge – Advanced Trading Simulator</title>
+    <meta name="description"
+        content="A professional trading simulation platform with indicators, pattern recognition, portfolio simulation, and analytics.">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+    <!-- Firebase CDN (v9 compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+
+    <!-- ────────────────────────────────────────────────
+     TOP BAR
+──────────────────────────────────────────────── -->
+    <div id="topbar">
+        <div class="brand">
+            <div class="brand-icon">📈</div>
+            <span class="brand-name">TradeForge</span>
+        </div>
+
+        <!-- Live market ticker strip -->
+        <div class="market-ticker" id="ticker"></div>
+
+        <div class="topbar-right">
+            <div id="auth-controls">
+                <div class="auth-btn-group">
+                    <button class="btn btn-outline btn-sm" id="btn-open-auth">🔑 Sign In</button>
+                    <button class="btn btn-primary btn-sm"
+                        onclick="document.getElementById('btn-open-auth').click()">Create Account</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ────────────────────────────────────────────────
+     APP SHELL
+──────────────────────────────────────────────── -->
+    <div id="app-shell">
+
+        <!-- SIDEBAR -->
+        <nav id="sidebar">
+            <div class="sidebar-section-label">Overview</div>
+            <div class="nav-item active" data-view="home">
+                <span class="nav-icon">🏠</span><span>Dashboard</span>
+            </div>
+
+            <div class="sidebar-section-label">Tools</div>
+            <div class="nav-item" data-view="indicators">
+                <span class="nav-icon">🔧</span><span>Indicator Builder</span>
+                <span class="nav-badge">Task 1</span>
+            </div>
+            <div class="nav-item" data-view="multi">
+                <span class="nav-icon">📊</span><span>Multi-Asset Chart</span>
+                <span class="nav-badge">Task 3</span>
+            </div>
+            <div class="nav-item" data-view="patterns">
+                <span class="nav-icon">🕯</span><span>Pattern Scanner</span>
+                <span class="nav-badge">Task 4</span>
+            </div>
+
+            <div class="sidebar-section-label">Portfolio</div>
+            <div class="nav-item" data-view="portfolio">
+                <span class="nav-icon">💼</span><span>Portfolio</span>
+                <span class="nav-badge">Task 5</span>
+            </div>
+            <div class="nav-item" data-view="analytics">
+                <span class="nav-icon">📉</span><span>Analytics</span>
+                <span class="nav-badge">Task 6</span>
+            </div>
+
+            <div class="sidebar-section-label">Account</div>
+            <div class="nav-item" data-view="profile" id="nav-profile">
+                <span class="nav-icon">👤</span><span>Profile</span>
+            </div>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <main id="main-content">
+
+            <!-- ── HOME / DASHBOARD ── -->
+            <div class="view active" id="view-home">
+                <div class="view-header">
+                    <h2 class="view-title">Welcome to TradeForge</h2>
+                    <p class="view-sub">A professional-grade trading simulation and analytics platform.</p>
+                </div>
+
+                <!-- Market Overview -->
+                <div class="market-overview" id="home-mkt"></div>
+
+                <!-- Feature Cards -->
+                <div class="home-grid">
+                    <div class="home-card" onclick="navigate('indicators')">
+                        <span class="hc-icon">🔧</span>
+                        <div class="hc-tag">Task 1</div>
+                        <div class="hc-title">Indicator & Strategy Builder</div>
+                        <div class="hc-desc">Apply Bollinger Bands, RSI, MACD and more. Define buy/sell rules and
+                            backtest against simulated market data.</div>
+                    </div>
+                    <div class="home-card" onclick="navigate('multi')">
+                        <span class="hc-icon">📊</span>
+                        <div class="hc-tag">Task 3</div>
+                        <div class="hc-title">Multi-Asset Comparison</div>
+                        <div class="hc-desc">Overlay stocks, crypto, and bonds on one chart. Compare normalized returns
+                            side-by-side with live data streaming.</div>
+                    </div>
+                    <div class="home-card" onclick="navigate('patterns')">
+                        <span class="hc-icon">🕯</span>
+                        <div class="hc-tag">Task 4</div>
+                        <div class="hc-title">Candlestick Pattern Scanner</div>
+                        <div class="hc-desc">Auto-detect Hammer, Doji, Engulfing, Morning/Evening Star and 10+ more
+                            patterns with real-time annotations.</div>
+                    </div>
+                    <div class="home-card" onclick="navigate('portfolio')">
+                        <span class="hc-icon">💼</span>
+                        <div class="hc-tag">Task 5</div>
+                        <div class="hc-title">Portfolio Simulation</div>
+                        <div class="hc-desc">Buy and sell with $100,000 of virtual cash. Track P&L, allocation, and
+                            trade history updated in real time.</div>
+                    </div>
+                    <div class="home-card" onclick="navigate('analytics')">
+                        <span class="hc-icon">📉</span>
+                        <div class="hc-tag">Task 6</div>
+                        <div class="hc-title">Analytics Dashboard</div>
+                        <div class="hc-desc">6 professional metric panels: Price+MAs, Bollinger Bands, RSI, MACD,
+                            Volatility, and Stochastic Oscillator.</div>
+                    </div>
+                    <div class="home-card" onclick="document.getElementById('btn-open-auth').click()">
+                        <span class="hc-icon">🔐</span>
+                        <div class="hc-tag">Task 2</div>
+                        <div class="hc-title">Secure Auth & Cloud Sync</div>
+                        <div class="hc-desc">Sign in with Firebase Auth. Portfolio, watchlist, and preferences persist
+                            across devices and sessions.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── INDICATOR BUILDER (Task 1) ── -->
+            <div class="view" id="view-indicators"></div>
+
+            <!-- ── MULTI-ASSET (Task 3) ── -->
+            <div class="view" id="view-multi"></div>
+
+            <!-- ── PATTERNS (Task 4) ── -->
+            <div class="view" id="view-patterns"></div>
+
+            <!-- ── PORTFOLIO (Task 5) ── -->
+            <div class="view" id="view-portfolio"></div>
+
+            <!-- ── ANALYTICS (Task 6) ── -->
+            <div class="view" id="view-analytics"></div>
+
+            <!-- ── PROFILE ── -->
+            <div class="view" id="view-profile">
+                <div class="view-header">
+                    <h2 class="view-title">👤 Profile & Settings</h2>
+                </div>
+                <div class="glass-card" style="max-width:480px">
+                    <div id="profile-content">
+                        <p style="color:var(--text-sec)">Sign in to view your profile and sync your data.</p>
+                        <button class="btn btn-primary" style="margin-top:16px"
+                            onclick="document.getElementById('btn-open-auth').click()">🔑 Sign In</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ────────────────────────────────────────────────
+     AUTH MODAL
+──────────────────────────────────────────────── -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-box" style="position:relative">
+            <button class="modal-close" onclick="closeAuthModal()">✕</button>
+            <div class="modal-title">TradeForge Account</div>
+            <div class="modal-sub">Sign in to sync your portfolio across devices</div>
+
+            <div class="modal-tabs">
+                <div class="modal-tab active" id="tab-login" onclick="switchTab('login')">Sign In</div>
+                <div class="modal-tab" id="tab-signup" onclick="switchTab('signup')">Register</div>
+            </div>
+
+            <!-- Login Form -->
+            <div id="form-login" class="modal-form">
+                <input type="email" class="modal-input" id="login-email" placeholder="Email address">
+                <input type="password" class="modal-input" id="login-password" placeholder="Password">
+                <div class="modal-error" id="login-error"></div>
+                <button class="btn btn-primary" onclick="doLogin()" style="width:100%;justify-content:center">Sign
+                    In</button>
+            </div>
+
+            <!-- Register Form -->
+            <div id="form-signup" class="modal-form" style="display:none">
+                <input type="text" class="modal-input" id="signup-name" placeholder="Display name">
+                <input type="email" class="modal-input" id="signup-email" placeholder="Email address">
+                <input type="password" class="modal-input" id="signup-password" placeholder="Password (min 6 chars)">
+                <div class="modal-error" id="signup-error"></div>
+                <button class="btn btn-primary" onclick="doRegister()" style="width:100%;justify-content:center">Create
+                    Account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ────────────────────────────────────────────────
+     SCRIPTS — load order matters
+──────────────────────────────────────────────── -->
+    <script src="firebase-config.js"></script>
+    <script src="market-data.js"></script>
+    <script src="indicators.js"></script>
+    <script src="patterns.js"></script>
+    <script src="portfolio.js"></script>
+    <script src="strategy.js"></script>
+    <script src="auth.js"></script>
+    <script src="indicator-view.js"></script>
+    <script src="multi-asset-view.js"></script>
+    <script src="pattern-view.js"></script>
+    <script src="portfolio-view.js"></script>
+    <script src="analytics-view.js"></script>
+
+    <script>
+        // ============================================================
+        //  app.js  –  Main SPA Router & Initializer (inline)
+        // ============================================================
+
+        const TA = TradingApp;
+
+        /* Map view IDs → render functions + teardown */
+        const VIEWS = {
+            home: { render: renderHome, destroy: null },
+            indicators: { render: c => TA.IndicatorView.render(c), destroy: null },
+            multi: { render: c => TA.MultiAssetView.render(c), destroy: () => TA.MultiAssetView.destroy() },
+            patterns: { render: c => TA.PatternView.render(c), destroy: () => TA.PatternView.destroy() },
+            portfolio: { render: c => TA.PortfolioView.render(c), destroy: () => TA.PortfolioView.destroy() },
+            analytics: { render: c => TA.AnalyticsView.render(c), destroy: () => TA.AnalyticsView.destroy() },
+            profile: { render: renderProfile, destroy: null },
+        };
+
+        let currentView = 'home';
+        let tickerData = {};
+
+        /* ── Routing ── */
+        function navigate(viewId) {
+            if (!VIEWS[viewId]) return;
+
+            // Teardown current
+            if (VIEWS[currentView]?.destroy) VIEWS[currentView].destroy();
+
+            // Hide all views
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            // Show target
+            const container = document.getElementById(`view-${viewId}`);
+            if (container) container.classList.add('active');
+            document.querySelector(`[data-view="${viewId}"]`)?.classList.add('active');
+
+            currentView = viewId;
+
+            // Lazy render (don't re-render home)
+            if (viewId !== 'home') {
+                container.innerHTML = '';
+                VIEWS[viewId].render(container);
+            }
+
+            // Scroll to top
+            document.getElementById('main-content').scrollTop = 0;
+        }
+
+        /* ── Sidebar nav click delegation ── */
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => navigate(item.dataset.view));
+        });
+
+        /* ── Home View ── */
+        function renderHome() {
+            // Market overview cards
+            const symbols = ['AAPL', 'BTC', 'ETH', 'MSFT'];
+            const mktEl = document.getElementById('home-mkt');
+            if (!mktEl) return;
+            mktEl.innerHTML = symbols.map(sym => {
+                const info = TA.MarketData.getAssetInfo(sym);
+                const data = TA.MarketData.generateOHLC(sym, 7);
+                const first = data[0].close, last = data[data.length - 1].close;
+                const chg = last - first;
+                const chgPct = (chg / first * 100).toFixed(2);
+                const up = chg >= 0;
+                tickerData[sym] = { price: last, chgPct, up };
+                return `<div class="mkt-card">
+            <div class="mkt-sym">${sym}</div>
+            <div class="mkt-price" style="color:${info.color}">$${last.toFixed(2)}</div>
+            <div class="mkt-chg ${up ? 'up' : 'dn'}">${up ? '▲' : '▼'} ${Math.abs(chgPct)}%</div>
+        </div>`;
+            }).join('');
+        }
+
+        /* ── Ticker Strip ── */
+        function updateTicker() {
+            const syms = ['AAPL', 'MSFT', 'GOOGL', 'TSLA', 'BTC', 'ETH', 'NVDA', 'AMZN'];
+            const tickerEl = document.getElementById('ticker');
+            tickerEl.innerHTML = syms.map(sym => {
+                const info = TA.MarketData.getAssetInfo(sym);
+                const data = tickerData[sym] || (() => {
+                    const d = TA.MarketData.generateOHLC(sym, 2);
+                    const f = d[0].close, l = d[d.length - 1].close;
+                    const chgPct = ((l - f) / f * 100).toFixed(2);
+                    tickerData[sym] = { price: l, chgPct, up: l >= f };
+                    return tickerData[sym];
+                })();
+                return `<div class="tick-item">
+            <span class="tick-sym">${sym}</span>
+            <span class="tick-val" style="color:${info.color}">$${data.price.toFixed(2)}</span>
+            <span class="tick-chg ${data.up ? 'up' : 'dn'}">${data.up ? '▲' : '▼'}${Math.abs(data.chgPct)}%</span>
+        </div>`;
+            }).join('');
+        }
+
+        /* Periodically nudge ticker prices */
+        setInterval(() => {
+            Object.keys(tickerData).forEach(sym => {
+                const d = tickerData[sym];
+                const chg = (Math.random() - 0.498) * 0.003 * d.price;
+                d.price = Math.max(d.price + chg, 0.01);
+                d.up = chg >= 0;
+                d.chgPct = (Math.random() * 6 - 3).toFixed(2);
+            });
+            updateTicker();
+            if (currentView === 'home') renderHome();
+        }, 5000);
+
+        /* ── Profile View ── */
+        function renderProfile(container) {
+            if (!container) return;
+            const user = TA.Auth.currentUser();
+            const isDemo = TA.Auth.isDemo();
+
+            let innerContent = '';
+            if (user) {
+                const initials = (user.displayName || user.email || 'U').charAt(0).toUpperCase();
+                innerContent = `
+            ${isDemo ? '<div style="background:rgba(255,165,0,0.1);color:orange;padding:8px 12px;border-radius:4px;margin-bottom:16px;font-size:13px;border:1px solid rgba(255,165,0,0.2)"><strong>Demo Mode Active:</strong> Data is saved locally in this browser. To sync across devices, replace the placeholder Firebase config.</div>' : ''}
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+                <div class="user-avatar" style="width:56px;height:56px;font-size:22px">${initials}</div>
+                <div>
+                    <div style="font-size:18px;font-weight:700">${user.displayName || 'Trader'}</div>
+                    <div style="font-size:13px;color:var(--text-sec)">${user.email}</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn btn-outline" onclick="TA.Auth.saveUserData().then(() => alert('Data saved!'))">💾 Save Data</button>
+                <button class="btn btn-danger" onclick="doLogout()">🚪 Sign Out</button>
+            </div>`;
+            } else {
+                innerContent = `
+            <p style="color:var(--text-sec)">Sign in to view your profile and ${isDemo ? 'save data locally' : 'cloud-sync your data'}.</p>
+            <button class="btn btn-primary" style="margin-top:16px" onclick="document.getElementById('btn-open-auth').click()">🔑 Sign In</button>`;
+            }
+
+            container.innerHTML = `
+        <div class="view-header">
+            <h2 class="view-title">👤 Profile & Settings</h2>
+        </div>
+        <div class="glass-card" style="max-width:480px">
+            <div id="profile-content">
+                ${innerContent}
+            </div>
+        </div>
+    `;
+        }
+
+        /* ── Auth Modal ── */
+        document.getElementById('btn-open-auth').addEventListener('click', () => {
+            document.getElementById('auth-modal').classList.add('open');
+        });
+
+        function closeAuthModal() { document.getElementById('auth-modal').classList.remove('open'); }
+
+        document.getElementById('auth-modal').addEventListener('click', e => {
+            if (e.target === document.getElementById('auth-modal')) closeAuthModal();
+        });
+
+        function switchTab(tab) {
+            document.getElementById('form-login').style.display = tab === 'login' ? 'flex' : 'none';
+            document.getElementById('form-signup').style.display = tab === 'signup' ? 'flex' : 'none';
+            document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+            document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+        }
+
+        async function doLogin() {
+            const email = document.getElementById('login-email').value.trim();
+            const pw = document.getElementById('login-password').value;
+            const errEl = document.getElementById('login-error');
+            errEl.classList.remove('show');
+            const r = await TA.Auth.login(email, pw);
+            if (r.ok) { closeAuthModal(); _updateAuthUI(TA.Auth.currentUser()); }
+            else { errEl.textContent = r.error; errEl.classList.add('show'); }
+        }
+
+        async function doRegister() {
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const pw = document.getElementById('signup-password').value;
+            const errEl = document.getElementById('signup-error');
+            errEl.classList.remove('show');
+            if (!name) { errEl.textContent = 'Display name is required.'; errEl.classList.add('show'); return; }
+            const r = await TA.Auth.register(email, pw, name);
+            if (r.ok) { closeAuthModal(); _updateAuthUI(TA.Auth.currentUser()); }
+            else { errEl.textContent = r.error; errEl.classList.add('show'); }
+        }
+
+        async function doLogout() {
+            await TA.Auth.logout();
+            _updateAuthUI(null);
+            navigate('home');
+        }
+
+        function _updateAuthUI(user) {
+            const ctrl = document.getElementById('auth-controls');
+            const isDemo = TA.Auth.isDemo();
+            const demoBadge = isDemo ? '<span style="font-size:10px;background:var(--card-border);padding:2px 6px;border-radius:4px;margin-left:8px;color:#aaa">Demo Mode</span>' : '';
+
+            if (user) {
+                const initials = (user.displayName || user.email || 'U').charAt(0).toUpperCase();
+                ctrl.innerHTML = `
+            <div style="display:flex;align-items:center;">
+                ${demoBadge}
+                <div class="user-pill" onclick="navigate('profile')" style="margin-left:8px;">
+                    <div class="user-avatar">${initials}</div>
+                    <span>${user.displayName || user.email}</span>
+                </div>
+            </div>`;
+            } else {
+                ctrl.innerHTML = `
+            <div class="auth-btn-group" style="align-items:center">
+                ${demoBadge}
+                <button class="btn btn-outline btn-sm" id="btn-open-auth" onclick="document.getElementById('auth-modal').classList.add('open')" style="margin-left:8px">🔑 Sign In</button>
+            </div>`;
+            }
+        }
+
+        /* ── Initialise ── */
+        window.addEventListener('DOMContentLoaded', () => {
+            TA.Auth.init();
+            TA.Auth.onAuthChange(user => _updateAuthUI(user));
+
+            updateTicker();
+            renderHome();
+        });
+    </script>
+</body>
+
+</html>
